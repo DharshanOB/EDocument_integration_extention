@@ -1,0 +1,56 @@
+name: Antigravity Headless Git Task
+
+on:
+  pull_request:
+    types: [opened, synchronize]
+  workflow_dispatch:
+
+permissions:
+  id-token: write # Required for Workload Identity Federation OIDC token
+  contents: write # Required to commit and push changes back to the repo
+
+jobs:
+  antigravity-agent:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0 # Gives agy full git history/diff context
+          ref: ${{ github.head_ref }} # Checks out the actual PR branch instead of detached HEAD
+
+      - name: Authenticate to Google Cloud
+        uses: google-github-actions/auth@v2
+        with:
+          workload_identity_provider: ${{ secrets.GCP_WIF_PROVIDER }}
+          service_account: ${{ secrets.GCP_SERVICE_ACCOUNT }}
+          create_credentials_file: true # Exports GOOGLE_APPLICATION_CREDENTIALS for ADC
+
+      - name: Set up gcloud CLI
+        uses: google-github-actions/setup-gcloud@v2
+
+      - name: Install Antigravity CLI
+        run: |
+          curl -fsSL https://antigravity.google/cli/install.sh | bash
+          echo "$HOME/.local/bin" >> $GITHUB_PATH
+
+      - name: Configure Git identity
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+
+      - name: Run Antigravity CLI Headless
+        env:
+          AGY_ADC_AUTH: "true"
+          GOOGLE_CLOUD_PROJECT: ${{ vars.GCP_PROJECT_ID }}
+        run: |
+          agy -p "Review the latest git diff, fix any lint or formatting issues, and commit the changes." \
+            --dangerously-skip-permissions \
+            --output-format text
+
+      - name: Push changes if committed
+        run: |
+          if [ -n "$(git status --porcelain)" ] || [ "$(git rev-list --count @{u}..HEAD 2>/dev/null || echo 0)" -gt 0 ]; then
+            git push
+          fi
