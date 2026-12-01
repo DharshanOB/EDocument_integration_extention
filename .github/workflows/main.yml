@@ -45,7 +45,7 @@ jobs:
           AGY_ADC_AUTH: "true"
           GOOGLE_CLOUD_PROJECT: ${{ vars.GCP_PROJECT_ID }}
         run: |
-          agy model list | true
+          agy models
 
       - name: Push changes if committed
         run: |
