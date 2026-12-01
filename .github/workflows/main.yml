@@ -45,10 +45,7 @@ jobs:
           AGY_ADC_AUTH: "true"
           GOOGLE_CLOUD_PROJECT: ${{ vars.GCP_PROJECT_ID }}
         run: |
-          agy -p "Review the latest git diff, fix any lint or formatting issues, and commit the changes." \
-            --model gemini-4-hydrogen \
-            --dangerously-skip-permissions \
-            --output-format text
+          agy model list | true
 
       - name: Push changes if committed
         run: |
