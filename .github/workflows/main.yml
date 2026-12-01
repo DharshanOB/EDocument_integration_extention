@@ -44,6 +44,8 @@ jobs:
         env:
           AGY_ADC_AUTH: "true"
           GOOGLE_CLOUD_PROJECT: "project-f8fb16cb-f141-472b-8f9"
+          GOOGLE_CLOUD_QUOTA_PROJECT: "project-f8fb16cb-f141-472b-8f9"
+          GOOGLE_CLOUD_LOCATION: "global"
         run: |
           agy models
 
