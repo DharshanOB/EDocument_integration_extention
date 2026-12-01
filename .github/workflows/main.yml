@@ -47,7 +47,10 @@ jobs:
           GOOGLE_CLOUD_QUOTA_PROJECT: "project-f8fb16cb-f141-472b-8f9"
           GOOGLE_CLOUD_LOCATION: "global"
         run: |
-          agy models
+          agy -p "Review the latest git diff, fix any lint or formatting issues, and commit the changes." \
+            --model gemini-4-hydrogen-high \
+            --dangerously-skip-permissions \
+            --output-format text
 
       - name: Push changes if committed
         run: |
