@@ -18,7 +18,7 @@ jobs:
         uses: actions/checkout@v4
         with:
           fetch-depth: 0 # Gives agy full git history/diff context
-          ref: ${{ github.head_ref }} # Checks out the actual PR branch instead of detached HEAD
+          ref: ${{ github.head_ref }} # Checks out PR branch; falls back to default branch on workflow_dispatch
 
       - name: Authenticate to Google Cloud
         uses: google-github-actions/auth@v2
@@ -46,6 +46,7 @@ jobs:
           GOOGLE_CLOUD_PROJECT: ${{ vars.GCP_PROJECT_ID }}
         run: |
           agy -p "Review the latest git diff, fix any lint or formatting issues, and commit the changes." \
+            --model gemini-4-hydrogen \
             --dangerously-skip-permissions \
             --output-format text
 
